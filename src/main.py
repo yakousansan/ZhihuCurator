@@ -58,9 +58,12 @@ def run_organize(config, state, raw_posts):
     """整理阶段"""
     print_step("开始整理内容")
 
-    client = Anthropic(api_key=config.claude_api_key)
-    categorizer = Categorizer(client)
-    generator = ArticleGenerator(client)
+    client_kwargs = {"api_key": config.api_key}
+    if config.api_base_url:
+        client_kwargs["base_url"] = config.api_base_url
+    client = Anthropic(**client_kwargs)
+    categorizer = Categorizer(client, model=config.model)
+    generator = ArticleGenerator(client, model=config.model)
 
     print("\n正在转换帖子格式...")
     processed_posts = []

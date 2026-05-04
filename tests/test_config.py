@@ -6,7 +6,9 @@ from src.config import load_config, ConfigError
 def test_load_config_valid(tmp_path):
     config_data = {
         "zhihu_cookie": "test_cookie",
-        "claude_api_key": "test_key",
+        "api_key": "test_key",
+        "api_base_url": "https://example.com/anthropic",
+        "model": "test-model",
         "collection_name": "学习",
         "request_delay_min": 2,
         "request_delay_max": 5,
@@ -18,7 +20,9 @@ def test_load_config_valid(tmp_path):
 
     config = load_config(str(config_file))
     assert config.zhihu_cookie == "test_cookie"
-    assert config.claude_api_key == "test_key"
+    assert config.api_key == "test_key"
+    assert config.api_base_url == "https://example.com/anthropic"
+    assert config.model == "test-model"
     assert config.collection_name == "学习"
 
 

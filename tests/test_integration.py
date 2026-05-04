@@ -14,7 +14,9 @@ def test_full_pipeline_with_mocks(tmp_path):
     # 创建配置
     config_data = {
         "zhihu_cookie": "test_cookie",
-        "claude_api_key": "test_key",
+        "api_key": "test_key",
+        "api_base_url": "",
+        "model": "test-model",
         "collection_name": "学习",
         "request_delay_min": 0,
         "request_delay_max": 1,

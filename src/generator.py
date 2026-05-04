@@ -28,8 +28,9 @@ UPDATE_SYSTEM_PROMPT = """你是一个知识整理专家。你的任务是将新
 
 
 class ArticleGenerator:
-    def __init__(self, client):
+    def __init__(self, client, model="claude-sonnet-4-20250514"):
         self.client = client
+        self.model = model
 
     def generate_article(self, topic: str, posts: list[dict]) -> str:
         """从多篇帖子生成一篇主题文章"""
@@ -54,7 +55,7 @@ class ArticleGenerator:
 请将这些内容整合成一篇系统化的学习文章。"""
 
         response = self.client.messages.create(
-            model="claude-sonnet-4-20250514",
+            model=self.model,
             max_tokens=8192,
             system=GENERATE_SYSTEM_PROMPT,
             messages=[{"role": "user", "content": user_prompt}],
@@ -87,7 +88,7 @@ class ArticleGenerator:
 请将新增内容补充到现有文章中，保持原有结构和风格。"""
 
         response = self.client.messages.create(
-            model="claude-sonnet-4-20250514",
+            model=self.model,
             max_tokens=8192,
             system=UPDATE_SYSTEM_PROMPT,
             messages=[{"role": "user", "content": user_prompt}],

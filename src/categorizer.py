@@ -31,8 +31,9 @@ CLASSIFY_SYSTEM_PROMPT = """你是一个知识分类专家。根据给定的帖�
 
 
 class Categorizer:
-    def __init__(self, client):
+    def __init__(self, client, model="claude-sonnet-4-20250514"):
         self.client = client
+        self.model = model
 
     def generate_categories(self, posts: list[dict]) -> list[dict]:
         """根据帖子列表生成分类体系"""
@@ -45,7 +46,7 @@ class Categorizer:
         user_prompt = "以下是知乎收藏的帖子标题和摘要：\n\n" + "\n".join(summaries)
 
         response = self.client.messages.create(
-            model="claude-sonnet-4-20250514",
+            model=self.model,
             max_tokens=4096,
             system=CATEGORIZE_SYSTEM_PROMPT,
             messages=[{"role": "user", "content": user_prompt}],
@@ -80,7 +81,7 @@ class Categorizer:
 请将此帖子归类到最合适的分类中。"""
 
         response = self.client.messages.create(
-            model="claude-sonnet-4-20250514",
+            model=self.model,
             max_tokens=1024,
             system=CLASSIFY_SYSTEM_PROMPT,
             messages=[{"role": "user", "content": user_prompt}],

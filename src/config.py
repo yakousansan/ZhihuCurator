@@ -5,7 +5,9 @@ class ConfigError(Exception):
 class Config:
     def __init__(self, data):
         self.zhihu_cookie = data.get("zhihu_cookie", "")
-        self.claude_api_key = data.get("claude_api_key", "")
+        self.api_key = data.get("api_key", "")
+        self.api_base_url = data.get("api_base_url", "")
+        self.model = data.get("model", "claude-sonnet-4-20250514")
         self.collection_name = data.get("collection_name", "")
         self.request_delay_min = data.get("request_delay_min", 2)
         self.request_delay_max = data.get("request_delay_max", 5)
@@ -26,7 +28,7 @@ def load_config(path: str) -> Config:
         except json.JSONDecodeError:
             raise ConfigError("JSON 解析失败")
 
-    required = ["zhihu_cookie", "claude_api_key", "collection_name"]
+    required = ["zhihu_cookie", "api_key", "collection_name"]
     missing = [k for k in required if k not in data]
     if missing:
         raise ConfigError(f"缺少必填配置: {', '.join(missing)}")
