@@ -121,3 +121,29 @@ def test_generate_index():
     assert "# 学习方法" in result
     assert "费曼学习法" in result
     assert "刻意练习" in result
+
+
+def test_generate_article_batch():
+    """测试当内容总量超过限制时，分批生成"""
+    mock_client = MagicMock()
+    mock_response = MagicMock()
+    mock_response.content = [MagicMock(text=MOCK_ARTICLE)]
+    mock_client.messages.create.return_value = mock_response
+
+    generator = ArticleGenerator(mock_client)
+
+    # 创建大量帖子，使总内容超过 TOTAL_CONTENT_LIMIT
+    posts = []
+    for i in range(20):
+        posts.append({
+            "id": str(i),
+            "title": f"帖子 {i}",
+            "content_md": "A" * 4000,  # 每篇 4000 字符
+            "author": "作者",
+            "url": f"https://example.com/{i}",
+        })
+
+    result = generator.generate_article("测试主题", posts)
+    assert len(result) > 0
+    # 应该调用了多次 API（分批）
+    assert mock_client.messages.create.call_count >= 2

@@ -54,12 +54,12 @@ def test_classify_post():
     assert "费曼" in reason
 
 
-def test_classify_post_with_content():
+def test_classify_post_uses_content_md_when_no_excerpt():
     mock_client = MagicMock()
     mock_response = MagicMock()
     mock_response.content = [MagicMock(text=json.dumps({
         "topic": "强化学习",
-        "reason": "讨论强化学习数学推导",
+        "reason": "讨论强化学习",
     }, ensure_ascii=False))]
     mock_client.messages.create.return_value = mock_response
 
@@ -67,10 +67,86 @@ def test_classify_post_with_content():
     post = {
         "id": "2",
         "title": "Q-learning 公式推导",
-        "excerpt": "强化学习基础",
-        "content_md": "Q(s,a) = r + γ * max Q(s',a')",
+        "content_md": "Q(s,a) = r + γ * max Q(s',a') 这是强化学习的基础公式",
     }
     categories = [{"name": "强化学习"}, {"name": "学习方法"}]
 
     topic, reason = categorizer.classify_post(post, categories)
     assert topic == "强化学习"
+
+
+def test_classify_batch():
+    mock_client = MagicMock()
+    batch_result = [
+        {"id": 1, "topic": "学习方法", "reason": "讨论学习法", "needs_new_category": False},
+        {"id": 2, "topic": "强化学习", "reason": "讨论RL", "needs_new_category": False},
+    ]
+    mock_response = MagicMock()
+    mock_response.content = [MagicMock(text=json.dumps(batch_result, ensure_ascii=False))]
+    mock_client.messages.create.return_value = mock_response
+
+    categorizer = Categorizer(mock_client)
+    posts = [
+        {"id": "1", "title": "费曼学习法", "excerpt": "用简单语言解释"},
+        {"id": "2", "title": "Q-learning", "excerpt": "强化学习基础"},
+    ]
+    categories = [{"name": "学习方法"}, {"name": "强化学习"}]
+
+    results = categorizer.classify_batch(posts, categories)
+    assert len(results) == 2
+    assert results[0][0] == "学习方法"
+    assert results[0][2] is False
+    assert results[1][0] == "强化学习"
+    assert results[1][2] is False
+
+
+def test_classify_batch_needs_new_category():
+    mock_client = MagicMock()
+    batch_result = [
+        {"id": 1, "topic": "学习方法", "reason": "勉强归类", "needs_new_category": True},
+        {"id": 2, "topic": "强化学习", "reason": "讨论RL", "needs_new_category": False},
+    ]
+    mock_response = MagicMock()
+    mock_response.content = [MagicMock(text=json.dumps(batch_result, ensure_ascii=False))]
+    mock_client.messages.create.return_value = mock_response
+
+    categorizer = Categorizer(mock_client)
+    posts = [
+        {"id": "1", "title": "量子计算入门", "excerpt": "量子比特和量子门"},
+        {"id": "2", "title": "Q-learning", "excerpt": "强化学习基础"},
+    ]
+    categories = [{"name": "学习方法"}, {"name": "强化学习"}]
+
+    results = categorizer.classify_batch(posts, categories)
+    assert results[0][2] is True
+    assert results[1][2] is False
+
+
+def test_suggest_new_categories():
+    mock_client = MagicMock()
+    new_cats = [
+        {"name": "量子计算", "description": "量子计算和量子信息相关内容", "keywords": ["量子比特", "量子门"]},
+    ]
+    mock_response = MagicMock()
+    mock_response.content = [MagicMock(text=json.dumps(new_cats, ensure_ascii=False))]
+    mock_client.messages.create.return_value = mock_response
+
+    categorizer = Categorizer(mock_client)
+    posts = [{"id": "1", "title": "量子计算入门", "excerpt": "量子比特和量子门"}]
+    existing = [{"name": "学习方法"}, {"name": "强化学习"}]
+
+    result = categorizer.suggest_new_categories(posts, existing)
+    assert len(result) == 1
+    assert result[0]["name"] == "量子计算"
+
+
+def test_parse_json_strips_markdown():
+    text = '```json\n[{"name": "test"}]\n```'
+    result = Categorizer._parse_json(text)
+    assert result == [{"name": "test"}]
+
+
+def test_parse_json_handles_raw():
+    text = '[{"name": "test"}]'
+    result = Categorizer._parse_json(text)
+    assert result == [{"name": "test"}]

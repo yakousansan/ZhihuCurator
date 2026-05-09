@@ -9,6 +9,7 @@ class Config:
         self.api_base_url = data.get("api_base_url", "")
         self.model = data.get("model", "claude-sonnet-4-20250514")
         self.collection_name = data.get("collection_name", "")
+        self.collection_id = data.get("collection_id", "")
         self.request_delay_min = data.get("request_delay_min", 2)
         self.request_delay_max = data.get("request_delay_max", 5)
         self.topics_dir = data.get("topics_dir", "topics")

@@ -6,3 +6,19 @@ venv/
 *.egg-info/
 dist/
 build/
+
+# Sensitive files
+cookie.md
+config.json
+state.json
+
+# Data directories
+raw/
+topics/
+
+# Local dev tools
+CLAUDE.md
+.claude/
+
+# Internal docs
+docs/
